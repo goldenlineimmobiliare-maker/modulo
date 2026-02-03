@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modulo di Consenso - Golden Line Immobiliare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #1a4d2e;
+            --color-secondary: #c9a961;
+            --color-accent: #8b6f47;
+            --color-bg: #faf8f5;
+            --color-text: #2d2d2d;
+            --color-border: #d4c5b0;
+            --color-light: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, #faf8f5 0%, #f0ebe3 100%);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2d6943 100%);
+            color: var(--color-light);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(201,169,97,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        .agency-info {
+            background: var(--color-light);
+            margin: 1rem 1rem 0;
+            padding: 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--color-secondary);
+        }
+
+        .agency-info h2 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--color-primary);
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .agency-info p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--color-text);
+            margin-bottom: 0.3rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 4rem;
+        }
+
+        .section {
+            background: var(--color-light);
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            border-top: 3px solid var(--color-secondary);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--color-primary);
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-number {
+            background: var(--color-secondary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--color-primary);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--color-bg);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--color-secondary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(201,169,97,0.1);
+        }
+
+        .checkbox-group {
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 0.9rem;
+            margin-bottom: 0.6rem;
+            background: var(--color-bg);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            background: white;
+            border-color: var(--color-border);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-right: 0.8rem;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+            color: var(--color-text);
+            font-size: 0.95rem;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            background: var(--color-bg);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .radio-item:hover {
+            background: white;
+            border-color: var(--color-border);
+        }
+
+        .radio-item input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 0.8rem;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .signature-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--color-border);
+        }
+
+        .signature-canvas-wrapper {
+            border: 2px dashed var(--color-border);
+            border-radius: 8px;
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        canvas {
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+            touch-action: none;
+            background: white;
+        }
+
+        .signature-buttons {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Work Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2d6943 100%);
+            color: white;
+            flex: 1;
+            min-width: 200px;
+            font-size: 1.1rem;
+            padding: 1.1rem 2rem;
+            box-shadow: 0 4px 15px rgba(26,77,46,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26,77,46,0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            border-color: var(--color-accent);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff8e8 0%, #fef5e0 100%);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: var(--color-primary);
+        }
+
+        .required {
+            color: #d32f2f;
+            margin-left: 3px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.2rem;
+            }
+            
+            .btn-primary {
+                min-width: 100%;
+            }
+        }
+
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            text-align: center;
+            border: 2px solid #b1dfbb;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--color-accent);
+            font-size: 0.85rem;
+        }
+
+        .input-hint {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Modulo di Consenso e Autorizzazione</h1>
+        <p class="subtitle">Pubblicazione Annuncio Immobiliare</p>
+    </div>
+
+    <div class="agency-info">
+        <h2>GOLDEN LINE IMMOBILIARE</h2>
+        <p><strong>di Otrezova Anastasia Sergeevna</strong></p>
+        <p>📍 Via Potenza 45, 63074 San Benedetto del Tronto (AP)</p>
+        <p>📄 P.IVA: 02591440447 | N. REA: AP-311515</p>
+    </div>
+
+    <div class="container">
+        <form id="consentForm">
+            <!-- Sezione 1: Dati del Proprietario -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">1</span>
+                    Dati del Proprietario/Mandante
+                </h2>
+                <div class="form-group">
+                    <label for="nomeCompleto">Nome e Cognome <span class="required">*</span></label>
+                    <input type="text" id="nomeCompleto" name="nomeCompleto" required>
+                </div>
+                <div class="form-group">
+                    <label for="codiceFiscale">Codice Fiscale <span class="required">*</span></label>
+                    <input type="text" id="codiceFiscale" name="codiceFiscale" required maxlength="16" style="text-transform: uppercase;">
+                </div>
+                <div class="form-group">
+                    <label for="indirizzo">Indirizzo di Residenza <span class="required">*</span></label>
+                    <input type="text" id="indirizzo" name="indirizzo" required>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="telefono">Telefono <span class="required">*</span></label>
+                        <input type="tel" id="telefono" name="telefono" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione 2: Dati dell'Immobile -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">2</span>
+                    Dati dell'Immobile
+                </h2>
+                <div class="form-group">
+                    <label for="indirizzoImmobile">Indirizzo Immobile <span class="required">*</span></label>
+                    <input type="text" id="indirizzoImmobile" name="indirizzoImmobile" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipologia Immobile <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="tipoAppartamento" name="tipologia" value="Appartamento" required>
+                            <label for="tipoAppartamento">Appartamento</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="tipoVilla" name="tipologia" value="Villa">
+                            <label for="tipoVilla">Villa</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="tipoUfficio" name="tipologia" value="Ufficio">
+                            <label for="tipoUfficio">Ufficio</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="tipoNegozio" name="tipologia" value="Negozio">
+                            <label for="tipoNegozio">Negozio</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="tipoAltro" name="tipologia" value="Altro">
+                            <label for="tipoAltro">Altro</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Tipo di Incarico <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="incaricoVendita" name="incarico" value="Vendita" required>
+                            <label for="incaricoVendita">Vendita</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="incaricoAffitto" name="incarico" value="Affitto">
+                            <label for="incaricoAffitto">Affitto</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="incaricoRiscatto" name="incarico" value="Affitto con riscatto">
+                            <label for="incaricoRiscatto">Affitto con riscatto</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione 3: Autorizzazione Pubblicazione -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">3</span>
+                    Autorizzazione alla Pubblicazione
+                </h2>
+                <div class="info-box">
+                    <strong>Autorizzo</strong> GOLDEN LINE IMMOBILIARE alla pubblicazione dell'annuncio relativo al mio immobile attraverso i seguenti canali:
+                </div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale1" name="canaliPubblicazione" value="Portali immobiliari online">
+                        <label for="canale1">Portali immobiliari online (Immobiliare.it, Casa.it, Idealista, ecc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale2" name="canaliPubblicazione" value="Sito web agenzia">
+                        <label for="canale2">Sito web dell'agenzia</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale3" name="canaliPubblicazione" value="Social media">
+                        <label for="canale3">Social media (Facebook, Instagram, LinkedIn, ecc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale4" name="canaliPubblicazione" value="Vetrine agenzia">
+                        <label for="canale4">Vetrine dell'agenzia</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale5" name="canaliPubblicazione" value="Materiale promozionale">
+                        <label for="canale5">Materiale promozionale cartaceo (volantini, brochure, ecc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="canale6" name="canaliPubblicazione" value="Newsletter">
+                        <label for="canale6">Newsletter e mailing list dell'agenzia</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione 4: Materiale Multimediale -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">4</span>
+                    Autorizzazione Materiale Multimediale
+                </h2>
+                <div class="info-box">
+                    Autorizzo l'utilizzo delle seguenti tipologie di contenuti per la promozione dell'immobile:
+                </div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media1" name="materialeMultimediale" value="Fotografie esterne">
+                        <label for="media1">Fotografie esterne dell'immobile</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media2" name="materialeMultimediale" value="Fotografie interne">
+                        <label for="media2">Fotografie interne dell'immobile</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media3" name="materialeMultimediale" value="Planimetrie">
+                        <label for="media3">Planimetrie e layout</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media4" name="materialeMultimediale" value="Video e tour virtuali">
+                        <label for="media4">Video e tour virtuali</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="media5" name="materialeMultimediale" value="Riprese drone">
+                        <label for="media5">Riprese con drone (esterni)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione 5: Informazioni da Pubblicare -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">5</span>
+                    Informazioni da Pubblicare
+                </h2>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="info1" name="infoPubblicazione" value="Indirizzo completo">
+                        <label for="info1">Indirizzo completo dell'immobile</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="info2" name="infoPubblicazione" value="Indirizzo generico">
+                        <label for="info2">Indirizzo generico (solo zona/quartiere)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="info3" name="infoPubblicazione" value="Prezzo richiesto">
+                        <label for="info3">Prezzo richiesto</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="info4" name="infoPubblicazione" value="Caratteristiche tecniche">
+                        <label for="info4">Caratteristiche tecniche (metratura, numero vani, ecc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="info5" name="infoPubblicazione" value="Classe energetica">
+                        <label for="info5">Classe energetica e certificazione APE</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione 6: GDPR -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">6</span>
+                    Consenso al Trattamento Dati (GDPR)
+                </h2>
+                <div class="info-box">
+                    Ai sensi del Regolamento UE 2016/679 (GDPR) e del D.Lgs. 196/2003 come modificato dal D.Lgs. 101/2018, dichiaro di aver ricevuto l'informativa sul trattamento dei dati personali.
+                </div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="gdpr1" name="gdpr" value="Trattamento base" required>
+                        <label for="gdpr1"><strong>ACCONSENTO</strong> al trattamento dei miei dati personali per le finalità connesse all'incarico di intermediazione immobiliare e alla pubblicazione dell'annuncio. <span class="required">*</span></label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="gdpr2" name="gdpr" value="Marketing">
+                        <label for="gdpr2"><strong>ACCONSENTO</strong> al trattamento dei miei dati personali per finalità di marketing (invio di comunicazioni promozionali, newsletter, ecc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="gdpr3" name="gdpr" value="Terzi">
+                        <label for="gdpr3"><strong>ACCONSENTO</strong> alla comunicazione dei miei dati a terzi partner dell'agenzia per finalità promozionali</label>
+                    </div>
+                </div>
+                <p class="input-hint" style="margin-top: 1rem;">
+                    <strong>Titolare del trattamento:</strong> GOLDEN LINE IMMOBILIARE di Otrezova Anastasia Sergeevna - Via Potenza 45, 63074 San Benedetto del Tronto (AP) - P.IVA: 02591440447
+                </p>
+            </div>
+
+            <!-- Sezione 7: Durata -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">7</span>
+                    Durata dell'Autorizzazione
+                </h2>
+                <div class="form-group">
+                    <label>La presente autorizzazione ha validità: <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="durata1" name="durata" value="Fino alla vendita/locazione" required>
+                            <label for="durata1">Fino alla vendita/locazione dell'immobile</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="durata2" name="durata" value="Data specifica">
+                            <label for="durata2">Fino alla data specificata</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="durata3" name="durata" value="Fino a revoca">
+                            <label for="durata3">Fino a revoca scritta</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" id="dataScadenzaGroup" style="display: none;">
+                    <label for="dataScadenza">Data di scadenza</label>
+                    <input type="date" id="dataScadenza" name="dataScadenza">
+                </div>
+            </div>
+
+            <!-- Sezione 8: Dichiarazioni -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">8</span>
+                    Dichiarazioni e Impegni
+                </h2>
+                <div class="info-box">
+                    <p style="margin-bottom: 0.8rem;"><strong>Dichiaro:</strong></p>
+                    <p>✓ Di essere legittimo proprietario/avente diritto sull'immobile oggetto dell'annuncio</p>
+                    <p>✓ Che l'immobile è libero da vincoli che ne impediscano la vendita/locazione</p>
+                    <p>✓ Di aver fornito informazioni veritiere e complete riguardo l'immobile</p>
+                    <p>✓ Di sollevare l'agenzia da responsabilità derivanti da informazioni errate fornite</p>
+                    <p>✓ Di aver preso visione delle condizioni contrattuali previste nel mandato</p>
+                </div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="dichiarazione" name="dichiarazione" required>
+                        <label for="dichiarazione"><strong>Confermo di aver letto e accettato tutte le dichiarazioni sopra riportate</strong> <span class="required">*</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione Firma -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span class="section-number">9</span>
+                    Firma Digitale
+                </h2>
+                <div class="form-group">
+                    <label for="luogoData">Luogo e Data <span class="required">*</span></label>
+                    <input type="text" id="luogoData" name="luogoData" required>
+                    <p class="input-hint">Es: San Benedetto del Tronto, 03/02/2026</p>
+                </div>
+                <div class="signature-section">
+                    <label>Firma del Proprietario/Mandante <span class="required">*</span></label>
+                    <p class="input-hint" style="margin-bottom: 1rem;">Firma con il dito o con il mouse nell'area sottostante</p>
+                    <div class="signature-canvas-wrapper">
+                        <canvas id="signatureCanvas"></canvas>
+                    </div>
+                    <div class="signature-buttons">
+                        <button type="button" class="btn btn-secondary" id="clearSignature">🗑️ Cancella Firma</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✓ Modulo inviato con successo! Il PDF è stato generato e verrà scaricato automaticamente.
+            </div>
+
+            <div class="signature-buttons" style="margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary">📄 Genera e Scarica PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 Golden Line Immobiliare - Tutti i diritti riservati</p>
+    </div>
+
+    <script>
+        // Signature Canvas Setup
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let hasSignature = false;
+
+        // Set canvas size
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            ctx.scale(2, 2);
+            ctx.strokeStyle = '#1a4d2e';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function startDrawing(e) {
+            isDrawing = true;
+            hasSignature = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        document.getElementById('clearSignature').addEventListener('click', function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSignature = false;
+        });
+
+        // Show/hide date field based on duration selection
+        document.querySelectorAll('input[name="durata"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const dateGroup = document.getElementById('dataScadenzaGroup');
+                if (this.value === 'Data specifica') {
+                    dateGroup.style.display = 'block';
+                    document.getElementById('dataScadenza').required = true;
+                } else {
+                    dateGroup.style.display = 'none';
+                    document.getElementById('dataScadenza').required = false;
+                }
+            });
+        });
+
+        // Form submission with PDF generation
+        document.getElementById('consentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!hasSignature) {
+                alert('Per favore, firma il modulo prima di inviare.');
+                return;
+            }
+
+            // Get form data
+            const formData = new FormData(this);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                if (data[key]) {
+                    if (Array.isArray(data[key])) {
+                        data[key].push(value);
+                    } else {
+                        data[key] = [data[key], value];
+                    }
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Generate PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add content to PDF
+            let y = 20;
+            doc.setFontSize(18);
+            doc.setFont(undefined, 'bold');
+            doc.text('MODULO DI CONSENSO E AUTORIZZAZIONE', 105, y, { align: 'center' });
+            y += 10;
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'italic');
+            doc.text('Pubblicazione Annuncio Immobiliare', 105, y, { align: 'center' });
+            
+            y += 15;
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text('GOLDEN LINE IMMOBILIARE', 20, y);
+            y += 5;
+            doc.setFont(undefined, 'normal');
+            doc.text('di Otrezova Anastasia Sergeevna', 20, y);
+            y += 5;
+            doc.text('Via Potenza 45, 63074 San Benedetto del Tronto (AP)', 20, y);
+            y += 5;
+            doc.text('P.IVA: 02591440447 | N. REA: AP-311515', 20, y);
+            
+            y += 15;
+            doc.setFont(undefined, 'bold');
+            doc.text('1. DATI DEL PROPRIETARIO/MANDANTE', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Nome e Cognome: ${data.nomeCompleto || ''}`, 20, y);
+            y += 5;
+            doc.text(`Codice Fiscale: ${data.codiceFiscale || ''}`, 20, y);
+            y += 5;
+            doc.text(`Indirizzo: ${data.indirizzo || ''}`, 20, y);
+            y += 5;
+            doc.text(`Telefono: ${data.telefono || ''} | Email: ${data.email || ''}`, 20, y);
+            
+            y += 10;
+            doc.setFont(undefined, 'bold');
+            doc.text('2. DATI DELL\'IMMOBILE', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Indirizzo Immobile: ${data.indirizzoImmobile || ''}`, 20, y);
+            y += 5;
+            doc.text(`Tipologia: ${data.tipologia || ''}`, 20, y);
+            y += 5;
+            doc.text(`Tipo di Incarico: ${data.incarico || ''}`, 20, y);
+            
+            y += 10;
+            doc.setFont(undefined, 'bold');
+            doc.text('3. AUTORIZZAZIONE ALLA PUBBLICAZIONE', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            const canali = Array.isArray(data.canaliPubblicazione) ? data.canaliPubblicazione : [data.canaliPubblicazione];
+            if (canali && canali[0]) {
+                canali.forEach(canale => {
+                    if (canale) {
+                        doc.text(`- ${canale}`, 25, y);
+                        y += 5;
+                    }
+                });
+            }
+            
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.text('4. MATERIALE MULTIMEDIALE AUTORIZZATO', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            const media = Array.isArray(data.materialeMultimediale) ? data.materialeMultimediale : [data.materialeMultimediale];
+            if (media && media[0]) {
+                media.forEach(m => {
+                    if (m) {
+                        doc.text(`- ${m}`, 25, y);
+                        y += 5;
+                    }
+                });
+            }
+            
+            // Add new page if needed
+            if (y > 250) {
+                doc.addPage();
+                y = 20;
+            }
+            
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.text('5. INFORMAZIONI DA PUBBLICARE', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            const info = Array.isArray(data.infoPubblicazione) ? data.infoPubblicazione : [data.infoPubblicazione];
+            if (info && info[0]) {
+                info.forEach(i => {
+                    if (i) {
+                        doc.text(`- ${i}`, 25, y);
+                        y += 5;
+                    }
+                });
+            }
+            
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.text('6. CONSENSO GDPR', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            const gdpr = Array.isArray(data.gdpr) ? data.gdpr : [data.gdpr];
+            if (gdpr && gdpr[0]) {
+                gdpr.forEach(g => {
+                    if (g) {
+                        doc.text(`- ${g}`, 25, y);
+                        y += 5;
+                    }
+                });
+            }
+            
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.text('7. DURATA AUTORIZZAZIONE', 20, y);
+            y += 7;
+            doc.setFont(undefined, 'normal');
+            doc.text(`${data.durata || ''}`, 20, y);
+            if (data.dataScadenza) {
+                y += 5;
+                doc.text(`Data scadenza: ${data.dataScadenza}`, 20, y);
+            }
+            
+            y += 10;
+            doc.text(`Luogo e Data: ${data.luogoData || ''}`, 20, y);
+            
+            // Add signature
+            y += 15;
+            doc.setFont(undefined, 'bold');
+            doc.text('Firma del Proprietario/Mandante:', 20, y);
+            
+            const signatureImage = canvas.toDataURL('image/png');
+            doc.addImage(signatureImage, 'PNG', 20, y + 5, 60, 20);
+            
+            // Save PDF
+            doc.save(`Consenso_${data.nomeCompleto?.replace(/\s+/g, '_') || 'Modulo'}_${new Date().toISOString().split('T')[0]}.pdf`);
+            
+            // Show success message
+            document.getElementById('successMessage').classList.add('show');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 5000);
+        });
+
+        // Auto-uppercase for Codice Fiscale
+        document.getElementById('codiceFiscale').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+</body>
+</html>
